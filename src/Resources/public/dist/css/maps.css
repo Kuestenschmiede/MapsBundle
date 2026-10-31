@@ -5277,6 +5277,7 @@ div.ol-attribution-ext-div.ol-control.ol-uncollapsible {
   height: 32px;
   text-align: center
 }
+.c4g-geosearch-form input,
 .c4g-sideboard > div > div[class*=filter] input::-moz-placeholder {
   padding-left: .2em
 }
@@ -5284,6 +5285,7 @@ div.ol-attribution-ext-div.ol-control.ol-uncollapsible {
 .c4g-sideboard > div > div[class*=filter] input::placeholder {
   padding-left: .2em
 }
+.c4g-geosearch-form input,
 .c4g-sideboard > div > div[class*=filter] input:focus::-moz-placeholder {
   color: transparent
 }
@@ -7798,6 +7800,7 @@ c4g-infopage-container {
   background: var(--shadow-color);
   color: var(--font-color)
 }
+.c4g-geosearch-form input,
 .c4g-sideboard > div div[class*=filter] input::-moz-placeholder {
   color: var(--main-color)
 }
