@@ -210,15 +210,13 @@ class BaseLayerService
                     $jsonGeoRef = $jsonGeoRef[strlen($jsonGeoRef) - 1] == '}' ? $jsonGeoRef : $jsonGeoRef . '}';
                     $arrOverlayData['geoimage_json'] = $jsonGeoRef;
                 }
+                break;
             case 'geotiff':
                 $objFile = FilesModel::findByUuid($objOverlay->image_src);
                 if ($objFile && $objFile->path) {
                     $arrOverlayData['image_src'] = $objFile->path;
-//                    $jsonGeoRef = $objOverlay->geoimage_json;
-//                    $jsonGeoRef = $jsonGeoRef[0] == '{' ? $jsonGeoRef : '{' . $jsonGeoRef;
-//                    $jsonGeoRef = $jsonGeoRef[strlen($jsonGeoRef) - 1] == '}' ? $jsonGeoRef : $jsonGeoRef . '}';
-//                    $arrOverlayData['geoimage_json'] = $jsonGeoRef;
                 }
+                break;
         }
 
         return $arrOverlayData;
