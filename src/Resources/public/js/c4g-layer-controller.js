@@ -388,15 +388,7 @@ export class BetterLayerController {
       this.currentZoomLevel++;
       for (let i in features) {
         if (features.hasOwnProperty(i)) {
-          if (this.mapController.filter) {
-            features[i].set('zindex', this.currentZoomLevel);
-            if (!!parseFloat(this.mapController.data.filterHandling)) {
-              this.mapController.filter.hideFeatureMulti(features[i]);
-            }
-            else {
-              this.mapController.filter.hideFeature(features[i]);
-            }
-          }
+          features[i].set('zindex', this.currentZoomLevel);
         }
       }
     }
@@ -441,6 +433,7 @@ export class BetterLayerController {
 
         }
       }
+      this.filterFeatures(features, this.vectorSource);
     }
     else if (vectorLayer) {
       this.mapController.map.addLayer(vectorLayer);
@@ -1028,6 +1021,7 @@ export class BetterLayerController {
               else {
                 vectorSource.addFeatures(features);
               }
+              scope.filterFeatures(features, vectorSource);
 
             };
             scope.performOwnData({
@@ -1688,14 +1682,6 @@ export class BetterLayerController {
           }
         }
 
-        if (this.mapController.filter) {
-          if (!!parseFloat(this.mapController.data.filterHandling)) {
-            this.mapController.filter.hideFeatureMulti(features[featureId]);
-          }
-          else {
-            this.mapController.filter.hideFeature(features[featureId]);
-          }
-        }
         features[featureId].set('locstyle', layer.locstyle);
         if (content.hover_location) {
           features[featureId].set('hover_style', content.hover_style);
@@ -1721,6 +1707,7 @@ export class BetterLayerController {
       else {
         requestData.vectorSource.addFeatures(features);
       }
+      this.filterFeatures(features, requestData.vectorSource);
     }
   }
   performOwnData (requestData, mapConf, responseFunc) {
@@ -1799,15 +1786,25 @@ export class BetterLayerController {
       contentFeature.set('cluster_fontcolor', contentData.cluster_fontcolor);
     }
 
-    if (this.mapController.filter) {
+    return contentFeature;
+  }
+  filterFeatures (features, source) {
+    if (!this.mapController.filter) {
+      return;
+    }
+    source = source instanceof Cluster ? source.getSource() : source;
+    features.forEach((feature) => {
+      if (this.mapController.filter.features.includes(feature)) {
+        source.removeFeature(feature);
+        return;
+      }
       if (!!parseFloat(this.mapController.data.filterHandling)) {
-        this.mapController.filter.hideFeatureMulti(contentFeature);
+        this.mapController.filter.hideFeatureMulti(feature, source);
       }
       else {
-        this.mapController.filter.hideFeature(contentFeature);
+        this.mapController.filter.hideFeature(feature, source);
       }
-    }
-    return contentFeature;
+    });
   }
   addFeatures (features, chain) {
     const scope = this;
@@ -1848,6 +1845,7 @@ export class BetterLayerController {
       let source = layer.vectorLayer.getSource().getSource();
       source.addFeatures(features);
     }
+    this.filterFeatures(addedFeatures, this.vectorSource);
   }
   handleZoom(proxy) {
     const mapController = proxy.options.mapController;

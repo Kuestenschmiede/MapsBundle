@@ -478,8 +478,7 @@ export default class FeatureFilter extends Component {
     }
   }
   handleClickInside(event) {
-    let path = event.nativeEvent.path;
-    if (path[0] === event.currentTarget) {
+    if (event.target === event.currentTarget) {
       this.setState({openedList: -1});
     }
   }
