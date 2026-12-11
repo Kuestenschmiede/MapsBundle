@@ -770,6 +770,18 @@ class TlC4gMaps extends Backend
         $this->Database->prepare("UPDATE tl_c4g_maps SET tstamp=". time() .", published='" . ($blnVisible ? 1 : '') . "' WHERE id=?")
             ->execute($intId);
 
+        DC_Table::clearCurrentRecordCache($intId, 'tl_c4g_maps');
+
+        if ($dc === null) {
+            $dc = new DC_Table('tl_c4g_maps');
+        }
+
+        $dc->id = $intId;
+        $objActiveRecord = $this->Database->prepare("SELECT * FROM tl_c4g_maps WHERE id=?")
+            ->execute($intId)
+            ->fetchAssoc();
+        $dc->activeRecord = (object) ($objActiveRecord ?: []);
+
 //ToDo Label Icons on toggle
 //        // Trigger the label_callback
 //        $callback = $GLOBALS['TL_DCA']['tl_c4g_maps']['list']['label']['label_callback'];
