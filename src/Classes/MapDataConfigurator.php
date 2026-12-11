@@ -444,6 +444,7 @@ class MapDataConfigurator
 
             $mapData['userLocation'] = $profile->userLocation;
             $mapData['userLocationStyle'] = $profile->userLocationStyle;
+            $mapData['userLocationDirectionColor'] = $profile->userLocationDirectionColor ?: 'e63946';
             //}
 
             if (is_array($buttons) && array_key_exists('layerswitcher', $buttons)) {

@@ -249,7 +249,7 @@ export default class StarboardScope extends Component {
           {this.state.features.map((feature, index) => {
             if (index < this.state.maxElements) {
               return <StarboardScopeItem mapController={this.props.mapController} langConstants={this.langConstants}
-                                         index={index} key={this.getKey()} feature={feature}
+                                         index={index} key={this.getKey(feature, index)} feature={feature}
                                          lastElement={index === this.state.maxElements - 1} loadMore={this.loadMore}/>
             }
           })}
@@ -314,7 +314,21 @@ export default class StarboardScope extends Component {
     }
   }
 
-  getKey() {
-    return (Math.random() * 999999 + 1);
+  getKey(feature, index) {
+    let key = typeof feature.getId === 'function' ? feature.getId() : null;
+    if (key === undefined || key === null || key === '') {
+      key = feature.get('tid');
+    }
+    if (key === undefined || key === null || key === '') {
+      key = feature.get('uuid');
+    }
+    if (key === undefined || key === null || key === '') {
+      const popup = feature.get('popup');
+      key = popup && popup.content;
+    }
+    if (key === undefined || key === null || key === '') {
+      key = feature.ol_uid;
+    }
+    return key === undefined || key === null || key === '' ? index : key;
   }
 }

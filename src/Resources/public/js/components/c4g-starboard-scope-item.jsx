@@ -30,14 +30,13 @@ export class StarboardScopeItem extends Component {
   observerFunction (entries, observer) {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
+        if (observer && entry.target && entry.target.nodeType === 1) {
+          observer.unobserve(entry.target);
+        }
         if (this.props.lastElement && this.props.loadMore) {
           this.props.loadMore();
         }
         this.loadPopup();
-
-        if (this.ref && this.ref.current) {
-          observer.unobserve(this.ref.current);
-        }
       }
     });
   }
@@ -90,7 +89,16 @@ export class StarboardScopeItem extends Component {
   }
 
   componentWillUnmount() {
-    this.observer.unobserve(this.ref.current);
+    if (!this.observer) {
+      return;
+    }
+
+    const observer = this.observer;
+    const element = this.ref && this.ref.current;
+    if (element && element.nodeType === 1) {
+      observer.unobserve(element);
+    }
+    observer.disconnect();
     this.observer = null;
   }
 

@@ -97,7 +97,7 @@ $GLOBALS['TL_DCA']['tl_c4g_map_profiles'] =
         'popupHandling_3'             => 'popupHeadline',
         'consentBanner'               => 'cookieInfo,cookieName,cookieValue',
         'enableCCM19'                 => 'CCM19serviceName,CCM19cookieHint',
-        'userLocation'                => 'userLocationStyle'
+        'userLocation'                => 'userLocationStyle,userLocationDirectionColor'
     ],
     'fields' =>
     [
@@ -985,6 +985,14 @@ $GLOBALS['TL_DCA']['tl_c4g_map_profiles'] =
                 (
                     array('tl_c4g_map_profiles','locstylesLink')
                 )
+            ],
+        'userLocationDirectionColor' =>
+            [
+                'exclude'                 => true,
+                'default'                 => 'e63946',
+                'inputType'               => 'text',
+                'eval'                    => ['maxlength'=>6,'isHexColor'=>true,'colorpicker'=>true,'decodeEntities'=>true,'tl_class'=>'w50 wizard'],
+                'sql'                     => "varchar(6) NOT NULL default 'e63946'"
             ],
         'editorConfig' => [
             'exclude'                 => true,

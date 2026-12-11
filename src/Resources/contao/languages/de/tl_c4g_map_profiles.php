@@ -285,6 +285,7 @@ $GLOBALS['TL_LANG']['tl_c4g_map_profiles']['editEditorConfiguration'] = 'Editor-
 /** Position Nutzer */
 $GLOBALS['TL_LANG']["tl_c4g_map_profiles"]['userLocation'] = ['Position Nutzer', 'Darstellen der Position des Nutzers in der Karte.'];
 $GLOBALS['TL_LANG']['tl_c4g_map_profiles']['userLocationStyle'] = ['Lokationsstil Position', 'Wählen Sie den Lokationsstil für die Position des Nutzers aus.'];
+$GLOBALS['TL_LANG']['tl_c4g_map_profiles']['userLocationDirectionColor'] = ['Farbe Richtungspfeil', 'Wählen Sie die Farbe des Richtungspfeils für die Bewegungsrichtung des Nutzers aus.'];
 
 /** legend */
 $GLOBALS['TL_LANG']['tl_c4g_map_profiles']['routing_legend'] = 'Routen- und Umkreissuche';
