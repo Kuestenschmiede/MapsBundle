@@ -163,6 +163,12 @@ class LayerController extends BaseController
     }
     public function layerContentDataAction(Request $request, $layerId, $extent)
     {
+        try {
+            [$minX, $minY, $maxX, $maxY] = LayerContentDataService::parseExtent($extent);
+        } catch (\InvalidArgumentException $exception) {
+            return new JsonResponse([], JsonResponse::HTTP_BAD_REQUEST);
+        }
+
         $response = new JsonResponse();
         $this->initializeContao();
         $this->initialize(false);
@@ -172,12 +178,7 @@ class LayerController extends BaseController
         $event = new LoadLayerContentDataEvent();
         $event->setLayerData($this->responseData);
         $event->setLayerId($layerId);
-        $arrExtent = [
-            explode(",", explode(";", $extent)[0])[0],
-            explode(",", explode(";", $extent)[1])[0],
-            explode(",", explode(";", $extent)[0])[1],
-            explode(",", explode(";", $extent)[1])[1]
-        ];
+        $arrExtent = [$minX, $maxX, $minY, $maxY];
         $event->setExtent($arrExtent);
         $this->eventDispatcher->dispatch($event, $event::NAME);
         $this->responseData = $event->getLayerData();

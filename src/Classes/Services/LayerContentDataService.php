@@ -49,6 +49,32 @@ class LayerContentDataService extends Frontend
         return $this->getLayerData($layerId, $extent);
     }
 
+    public static function parseExtent(string $extent): array
+    {
+        $points = explode(';', $extent);
+        if (2 !== count($points)) {
+            throw new \InvalidArgumentException('Invalid map extent.');
+        }
+
+        $coordinates = [];
+        foreach ($points as $point) {
+            $values = explode(',', $point);
+            if (2 !== count($values)) {
+                throw new \InvalidArgumentException('Invalid map extent.');
+            }
+
+            foreach ($values as $value) {
+                if (!preg_match('/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/D', $value) || !is_finite((float) $value)) {
+                    throw new \InvalidArgumentException('Invalid map extent.');
+                }
+
+                $coordinates[] = $value;
+            }
+        }
+
+        return $coordinates;
+    }
+
     /**
      * Returns the layer data, if in extent.
      *
@@ -61,15 +87,14 @@ class LayerContentDataService extends Frontend
             return [];
         }
         $objConfig = C4gMapTablesModel::findByPk($objLayer->tab_source);
-        $minX = explode(',',explode(';',$extent)[0])[0];
-        $minY = explode(',',explode(';',$extent)[0])[1];
-        $maxX = explode(',',explode(';',$extent)[1])[0];
-        $maxY = explode(',',explode(';',$extent)[1])[1];
+        [$minX, $minY, $maxX, $maxY] = self::parseExtent($extent);
         $andbewhereclause = $objLayer->tab_whereclause ? htmlspecialchars_decode($objLayer->tab_whereclause) : '';
         $onClause = $objLayer->tabJoinclause ? ' ' . htmlspecialchars_decode($objLayer->tabJoinclause) : '';
         $where = [];
+        $queryParameters = [];
         if ($objConfig->geox && $objConfig->geoy) {
-            $where[] = $objConfig->geox.">".$minX." AND ".$objConfig->geox."<".$maxX." AND ".$objConfig->geoy.">".$minY." AND ".$objConfig->geoy."<".$maxY;
+            $where[] = $objConfig->geox.">? AND ".$objConfig->geox."<? AND ".$objConfig->geoy.">? AND ".$objConfig->geoy."<?";
+            $queryParameters = [(float) $minX, (float) $maxX, (float) $minY, (float) $maxY];
             $sqlSelect = $objConfig->tableSource.".". $objConfig->geox." AS geox,".$objConfig->tableSource.".".$objConfig->geoy." AS geoy";
         } else {
             $sqlSelect = $objConfig->tableSource.".". $objConfig->geolocation. " AS geolocation";
@@ -102,7 +127,8 @@ class LayerContentDataService extends Frontend
         ] : [];
         // for non-utf8 charsets
         $connectionParams['dbCharset'] = "utf8mb4";
-        $result = Database::getInstance($connectionParams)->prepare($strQuery)->execute()->fetchAllAssoc();
+        $statement = Database::getInstance($connectionParams)->prepare($strQuery);
+        $result = $statement->execute(...$queryParameters)->fetchAllAssoc();
         foreach ($result as $key => $arrResult) {
             $arrResult['popup'] = $this->getPopup($objConfig, $arrResult);
             $arrCoords = explode(",", $arrResult['geolocation']);
